@@ -1,0 +1,26 @@
+# Constants
+WINDOW_SIZE = 1700
+BOARD_SIZE = 9
+SQUARE_SIZE = WINDOW_SIZE // (BOARD_SIZE + 3)  # Extra space for log
+BOARD_OFFSET = SQUARE_SIZE // 2
+LOG_WIDTH = 3 * SQUARE_SIZE
+BUTTON_HEIGHT = 50
+BUTTON_WIDTH = 160
+BUTTON_MARGIN = 20
+
+# AI Constants
+AI_MAX_DEPTH = 10
+AI_MAX_TIME = 1
+
+# Colors
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+GRAY = (200, 200, 200)
+LIGHT_BLUE = (23, 206, 250)
+YELLOW = (50, 255, 0)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+
+# Experimenting with a little randomness in the AI
+RANDOMNESS = True
+RANDOMNESS_FACTOR = 50
