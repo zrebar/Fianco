@@ -9,8 +9,8 @@ BUTTON_WIDTH = 160
 BUTTON_MARGIN = 20
 
 # AI Constants
-AI_MAX_DEPTH = 10
-AI_MAX_TIME = 1
+AI_MAX_DEPTH = 20
+AI_MAX_TIME = 5
 
 # Colors
 BLACK = (0, 0, 0)
