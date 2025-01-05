@@ -9,8 +9,8 @@ BUTTON_WIDTH = 160
 BUTTON_MARGIN = 20
 
 # AI Constants
-AI_MAX_DEPTH = 10
-AI_MAX_TIME = 1
+AI_MAX_DEPTH = 20
+AI_MAX_TIME = 2
 
 # Colors
 BLACK = (0, 0, 0)
@@ -21,6 +21,6 @@ YELLOW = (50, 255, 0)
 RED = (255, 0, 0)
 GREEN = (0, 255, 0)
 
-# Experimenting with a little randomness in the AI
+# Experimenting with randomness factor in the AI
 RANDOMNESS = True
-RANDOMNESS_FACTOR = 50
+RANDOMNESS_FACTOR = 10

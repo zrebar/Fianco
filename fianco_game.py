@@ -7,6 +7,7 @@ import time
 import logging
 import re
 from settings import *
+import numpy as np
 
 logging.basicConfig(level=logging.DEBUG)
 
@@ -121,7 +122,7 @@ class FiancoGame:
         if player2_pieces == 0:
             return 1
 
-        # Check if current player has any valid moves
+        # Check if current player has any valid movs
         current_player_moves = self.get_all_valid_moves()
         if not current_player_moves:
             return 3 - self.current_player
@@ -276,34 +277,54 @@ class FiancoGame:
             self.winner = 1
             logging.info("Player 1 won because Player 2 has no pieces left.")
 
-    def evaluate_board(self) -> int:
-        score = 0
-        for i in range(BOARD_SIZE):
-            for j in range(BOARD_SIZE):
-                if self.board[i][j] == 1:
-                    score += 1  # Basic piece score
-                    score += (BOARD_SIZE - 1 - i) * 10  # Proximity to finish
-                    if i == 0:  # Piece on finish row
-                        score += 15000
-                elif self.board[i][j] == 2:
-                    score -= 1  # Basic piece score
-                    score -= i  # Proximity to finish
-                    if i == (BOARD_SIZE - 1) * 10:  # Piece on finish row
-                        score -= 15000
+    def evaluate_board(self):
+        white_score = 0
+        black_score = 0
 
-        # Factor in captured pieces
-        player1_pieces = sum(row.count(1) for row in self.board)
-        player2_pieces = sum(row.count(2) for row in self.board)
-        captured_by_player1 = 9 - player2_pieces  # Initial pieces - remaining pieces
-        captured_by_player2 = 9 - player1_pieces  # Initial pieces - remaining pieces
+        winner = self.check_win_condition()
+        if winner == 1:
+            return 1000000
+        elif winner == 2:
+            return -1000000
 
-        score += captured_by_player1 * 80  # Add score for pieces captured by player 1
-        score -= captured_by_player2 * 80  # Subtract score for pieces captured by player 2
+        # convert the board to a numpy array for easier & faster manipulation
+        self.board = np.array(self.board)
 
-        # Add randomness to the score to make the AI less predictable
-        if RANDOMNESS:  # If randomness is enabled
-            score += random.randint(-RANDOMNESS_FACTOR, RANDOMNESS_FACTOR)
-        return score
+        white_pieces = np.sum(self.board == 1)
+        black_pieces = np.sum(self.board == 2)
+        score_diff = (white_pieces - black_pieces) * 100
+
+        black_position_value_map = [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [2, 2, 2, 2, 2, 2, 2, 2, 2],
+            [4, 4, 4, 4, 4, 4, 4, 4, 4],
+            [6, 6, 6, 6, 6, 6, 6, 6, 6],
+            [8, 8, 8, 8, 8, 8, 8, 8, 8],
+            [10, 10, 10, 10, 10, 10, 10, 10, 10],
+            [12, 12, 12, 12, 12, 12, 12, 12, 12],
+            [14, 14, 14, 14, 14, 14, 14, 14, 14],
+            [16, 16, 16, 16, 16, 16, 16, 16, 16]
+        ]
+        white_position_value_map = black_position_value_map[::-1]
+
+        white_score += np.where(self.board == 1, white_position_value_map, 0).sum()
+        black_score += np.where(self.board == 2, black_position_value_map, 0).sum()
+
+        # Penalizing for opponent's stones in your half
+        opponent_in_white_half = (np.sum(self.board[5:9, :] == 2)) * 5  # Black stones in white's half
+        opponent_in_black_half = np.sum(self.board[0:5, :] == 1) * 5  # White stones in black's half
+        white_score -= opponent_in_white_half
+        black_score -= opponent_in_black_half
+
+        # Encourage going for gaps
+
+        total_score = (white_score - black_score) + score_diff
+
+        # Add randomness factor to total_score
+        if RANDOMNESS:
+            total_score += random.randint(-RANDOMNESS_FACTOR, RANDOMNESS_FACTOR)
+
+        return total_score
 
     def board_hash(self) -> int:
         return hash(tuple(tuple(row) for row in self.board))
@@ -376,7 +397,7 @@ class FiancoGame:
 
             max_score = max(max_score, score)
             alpha = max(alpha, score)
-            if alpha >= beta: # Pruningg
+            if alpha >= beta:  # Pruningg
                 break
 
         # Store the result in the transposition table

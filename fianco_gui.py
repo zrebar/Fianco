@@ -63,7 +63,7 @@ class FiancoGUI:
         log_rect = pygame.Rect(WINDOW_SIZE, 0, LOG_WIDTH, WINDOW_SIZE)
         pygame.draw.rect(screen, LIGHT_BLUE, log_rect)
 
-        # Draw move log
+        # Draw move logg
         log_offset = 10
         for i, move in enumerate(self.game.move_log[-20:]):  # Show last 20 moves
             log_text = font.render(move, True, BLACK)
