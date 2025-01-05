@@ -25,16 +25,13 @@ class FiancoGUI:
         self.ai_player = 2
         self.ai_thinking = False
 
-
-
     def draw_board(self):
         screen.fill(WHITE)
         for i in range(BOARD_SIZE):
             for j in range(BOARD_SIZE):
                 rect = pygame.Rect(j * SQUARE_SIZE + BOARD_OFFSET, i * SQUARE_SIZE + BOARD_OFFSET, SQUARE_SIZE,
                                    SQUARE_SIZE)
-                color = WHITE if (i + j) % 2 == 0 else GRAY
-                pygame.draw.rect(screen, color, rect)
+                pygame.draw.rect(screen, GRAY, rect, 1)
                 if self.game.board[i][j] == 1:
                     pygame.draw.circle(screen, BLACK, rect.center, SQUARE_SIZE // 2 - 5)
                 elif self.game.board[i][j] == 2:
@@ -50,7 +47,7 @@ class FiancoGUI:
             # Draw column labels (letters)
             label = font.render(chr(65 + i), True, BLACK)
             screen.blit(label, (
-            i * SQUARE_SIZE + BOARD_OFFSET + SQUARE_SIZE // 2 - 5, BOARD_OFFSET + BOARD_SIZE * SQUARE_SIZE + 10))
+                i * SQUARE_SIZE + BOARD_OFFSET + SQUARE_SIZE // 2 - 5, BOARD_OFFSET + BOARD_SIZE * SQUARE_SIZE + 10))
 
         # Highlight valid moves
         if self.game.selected_piece:
@@ -82,9 +79,9 @@ class FiancoGUI:
         redo_text = font.render("Redo", True, BLACK)
 
         screen.blit(undo_text, (
-        undo_button.centerx - undo_text.get_width() // 2, undo_button.centery - undo_text.get_height() // 2))
+            undo_button.centerx - undo_text.get_width() // 2, undo_button.centery - undo_text.get_height() // 2))
         screen.blit(redo_text, (
-        redo_button.centerx - redo_text.get_width() // 2, redo_button.centery - redo_text.get_height() // 2))
+            redo_button.centerx - redo_text.get_width() // 2, redo_button.centery - redo_text.get_height() // 2))
 
         # Draw current player indicator
         player_text = font.render(f"Current Player: {'Black' if self.game.current_player == 1 else 'White'}", True,
@@ -94,8 +91,8 @@ class FiancoGUI:
         # Draw mode selection buttons
         modes = ["Manual vs Manual", "Manual vs AI", "AI vs AI"]
         for i, mode in enumerate(modes):
-            button = pygame.Rect(WINDOW_SIZE + BUTTON_MARGIN - 200, i * (BUTTON_HEIGHT + BUTTON_MARGIN), BUTTON_WIDTH,
-                                 BUTTON_HEIGHT)
+            button = pygame.Rect(WINDOW_SIZE + BUTTON_MARGIN - 200, i * (BUTTON_HEIGHT + BUTTON_MARGIN),
+                                 BUTTON_WIDTH, BUTTON_HEIGHT)
             color = GREEN if self.ai_mode == mode else GRAY
             pygame.draw.rect(screen, color, button)
             text = font.render(mode, True, BLACK)
