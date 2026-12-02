@@ -97,7 +97,7 @@ flowchart TD
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/zrebar/fianco.git
+git clone https://github.com/zrebar/Fianco.git
 cd fianco
 ```
 
