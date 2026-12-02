@@ -1,26 +1,70 @@
-# Constants
-WINDOW_SIZE = 1700
+"""Configuration constants for the Fianco game and AI engine."""
+
+# Board & Layout Constants
 BOARD_SIZE = 9
-SQUARE_SIZE = WINDOW_SIZE // (BOARD_SIZE + 3)  # Extra space for log
-BOARD_OFFSET = SQUARE_SIZE // 2
-LOG_WIDTH = 3 * SQUARE_SIZE
-BUTTON_HEIGHT = 50
-BUTTON_WIDTH = 160
-BUTTON_MARGIN = 20
+SQUARE_SIZE = 128
+BOARD_MARGIN = 48
+BOARD_PIXEL_SIZE = BOARD_SIZE * SQUARE_SIZE
+BOARD_PANEL_WIDTH = BOARD_PIXEL_SIZE + 2 * BOARD_MARGIN
+SIDEBAR_WIDTH = 360
 
-# AI Constants
+WINDOW_WIDTH = BOARD_PANEL_WIDTH + SIDEBAR_WIDTH
+WINDOW_HEIGHT = max(BOARD_PIXEL_SIZE + 2 * BOARD_MARGIN, 780)
+BOARD_OFFSET_X = BOARD_MARGIN
+BOARD_OFFSET_Y = (WINDOW_HEIGHT - BOARD_PIXEL_SIZE) // 2
+
+# Players
+EMPTY = 0
+PLAYER_1 = 1  # Black (starts at bottom, moves UP toward row 0 / rank 9)
+PLAYER_2 = 2  # White (starts at top, moves DOWN toward row 8 / rank 1)
+
+# AI Search Constants
 AI_MAX_DEPTH = 20
-AI_MAX_TIME = 2
+AI_MAX_TIME = 2.0  # Default thinking time in seconds
+AI_TIME_OPTIONS = [0.5, 1.0, 2.0, 5.0]
+TT_MAX_SIZE = 250_000
+WIN_SCORE = 100_000
 
-# Colors
-BLACK = (0, 0, 0)
-WHITE = (255, 255, 255)
-GRAY = (200, 200, 200)
-LIGHT_BLUE = (23, 206, 250)
-YELLOW = (50, 255, 0)
-RED = (255, 0, 0)
-GREEN = (0, 255, 0)
+# Optional root-level tie-breaking randomness (keeps search & TT deterministic)
+ROOT_TIE_BREAK_RANDOMNESS = True
 
-# Experimenting with randomness factor in the AI
-RANDOMNESS = True
-RANDOMNESS_FACTOR = 10
+# Color Palette (Modern Slate & Warm Wood Theme)
+BG_COLOR = (28, 32, 38)
+BOARD_FRAME_COLOR = (62, 47, 36)
+LIGHT_SQUARE = (236, 217, 185)
+DARK_SQUARE = (212, 184, 146)
+GRID_LINE_COLOR = (168, 138, 102)
+
+# Pieces
+BLACK_PIECE = (30, 33, 40)
+BLACK_PIECE_HIGHLIGHT = (72, 78, 92)
+BLACK_PIECE_BORDER = (14, 16, 20)
+
+WHITE_PIECE = (245, 243, 238)
+WHITE_PIECE_HIGHLIGHT = (255, 255, 255)
+WHITE_PIECE_BORDER = (145, 138, 128)
+PIECE_SHADOW = (40, 32, 24, 90)
+
+# Board Highlights
+SELECTED_COLOR = (56, 189, 248)        # Sky blue
+VALID_MOVE_COLOR = (34, 197, 94)       # Emerald green
+CAPTURE_MOVE_COLOR = (239, 68, 68)     # Coral red
+MANDATORY_CAPTURE_RING = (245, 158, 11)  # Amber
+LAST_MOVE_COLOR = (250, 204, 21, 90)   # Translucent warm yellow
+
+# Sidebar & UI Colors
+SIDEBAR_BG = (22, 26, 32)
+CARD_BG = (34, 40, 50)
+CARD_BORDER = (55, 65, 81)
+TEXT_PRIMARY = (241, 245, 249)
+TEXT_SECONDARY = (148, 163, 184)
+TEXT_MUTED = (100, 116, 139)
+
+BUTTON_BG = (48, 56, 70)
+BUTTON_HOVER = (64, 75, 94)
+BUTTON_ACTIVE = (16, 185, 129)
+BUTTON_ACTIVE_TEXT = (10, 20, 16)
+BUTTON_DANGER = (185, 64, 64)
+BUTTON_DISABLED = (36, 42, 52)
+ACCENT_BLUE = (56, 189, 248)
+ACCENT_AMBER = (245, 158, 11)
