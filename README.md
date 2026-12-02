@@ -19,9 +19,11 @@
 
 ## Motivation
 
-This project was built from scratch as a hands-on exploration of **Classical AI** and **Symbolic AI** — building a strong, time-constrained game-playing agent using purely interpretable search algorithms, state hashing, and domain-specific heuristics, with **zero machine learning or neural networks**.
+This project was built from scratch as a hands-on exploration of **Classical AI** and **Symbolic AI** — building a strong, time-constrained game-playing agent using purely interpretable search algorithms, state hashing, and domain-specific heuristics, with **zero machine learning or neural networks**. It was a project for Intelligent Search and Games, MSc Artificial Intelligence at the Maastricht University.
 
 Every move decision comes from explicit game-tree search, logical pruning, cached position evaluations, and hand-crafted tactical knowledge of Fianco.
+
+For full disclosure, I only created a very basic and a very ugly GUI and the core engine and basic AI algorithms like Negamax with alpha-beta pruning, iterative deepening, and transposition tables. Then Gemini immensely improved the GUI and added a lot of polish, Non-Blocking UI, including a live telemetry sidebar, rule-aware visual guides, incremental 64-bit ZobristHasher, tests and verification.
 
 ---
 
