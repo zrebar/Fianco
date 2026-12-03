@@ -27,5 +27,15 @@ dist/
 release/
 *.spec
 
+# Flatpak and Snapcraft local build output
+.flatpak-builder/
+flatpak-build/
+flatpak-repo/
+*.flatpak
+*.snap
+parts/
+prime/
+stage/
+
 # Local agent tooling
 skills/
