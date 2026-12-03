@@ -1,0 +1,29 @@
+app-id: io.github.zrebar.Fianco
+runtime: org.freedesktop.Platform
+runtime-version: "25.08"
+sdk: org.freedesktop.Sdk
+command: fianco
+
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+
+modules:
+  - python3-pygame.json
+  - name: fianco
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 packaging/flatpak/fianco /app/bin/fianco
+      - install -d /app/lib/fianco/assets
+      - install -Dm644 main.py fianco_gui.py fianco_game.py settings.py transposition_table.py /app/lib/fianco/
+      - install -Dm644 assets/fianco-icon.png /app/lib/fianco/assets/fianco-icon.png
+      - install -Dm644 assets/fianco-icon.png /app/share/icons/hicolor/512x512/apps/io.github.zrebar.Fianco.png
+      - install -Dm644 assets/fianco-icon.svg /app/share/icons/hicolor/scalable/apps/io.github.zrebar.Fianco.svg
+      - install -Dm644 packaging/linux/io.github.zrebar.Fianco.desktop /app/share/applications/io.github.zrebar.Fianco.desktop
+      - install -Dm644 packaging/linux/io.github.zrebar.Fianco.metainfo.xml /app/share/metainfo/io.github.zrebar.Fianco.metainfo.xml
+    sources:
+      - type: dir
+        path: ../..

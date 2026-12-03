@@ -1,0 +1,3 @@
+#!/bin/sh
+export PYGAME_HIDE_SUPPORT_PROMPT=1
+exec python3 /app/lib/fianco/main.py "$@"

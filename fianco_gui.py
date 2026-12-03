@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 import logging
+import os
+from pathlib import Path
 import sys
 import threading
 import time
@@ -73,11 +75,31 @@ class _PendingAIResult:
     stats: Optional[SearchStats]
 
 
+APP_ID = "io.github.zrebar.Fianco"
+
+
+def _load_window_icon() -> Optional[pygame.Surface]:
+    """Load the bundled application icon for source, PyInstaller, Flatpak, and Snap runs."""
+    base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    icon_path = base_dir / "assets" / "fianco-icon.png"
+    if not icon_path.is_file():
+        return None
+    try:
+        return pygame.image.load(str(icon_path))
+    except pygame.error:
+        logger.debug("Could not load window icon from %s", icon_path, exc_info=True)
+        return None
+
+
 class FiancoGUI:
     """Interactive Pygame GUI for Fianco with threaded AI search and telemetry."""
 
     def __init__(self, initial_mode: str = MODE_HUMAN_VS_AI):
+        os.environ.setdefault("SDL_VIDEO_X11_WMCLASS", APP_ID)
         pygame.init()
+        icon = _load_window_icon()
+        if icon is not None:
+            pygame.display.set_icon(icon)
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         pygame.display.set_caption("Fianco — Classical Symbolic AI")
 

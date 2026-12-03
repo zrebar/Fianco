@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.zrebar.Fianco</id>
+  <name>Fianco</name>
+  <summary>Abstract strategy against a classical symbolic AI</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://github.com/zrebar/Fianco</project_license>
+  <developer id="io.github.zrebar">
+    <name>Fianco contributors</name>
+  </developer>
+  <description>
+    <p>
+      Play the 9×9 abstract strategy game Fianco locally or against an
+      interpretable classical AI powered by iterative deepening, alpha-beta
+      pruning, symbolic evaluation, and transposition tables.
+    </p>
+    <p>
+      Choose human versus human, human versus AI, or AI versus AI, with live
+      search telemetry and complete undo and redo support.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.zrebar.Fianco.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Fianco gameplay with mandatory capture highlights and live AI telemetry</caption>
+      <image>https://raw.githubusercontent.com/zrebar/Fianco/master/assets/fianco-screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#ECD9B9</color>
+    <color type="primary" scheme_preference="dark">#1C2026</color>
+  </branding>
+  <releases>
+    <release version="1.0.0" date="2026-12-03">
+      <description>
+        <p>Initial desktop release with Human vs Human, Human vs AI, and AI vs AI modes.</p>
+      </description>
+    </release>
+  </releases>
+  <url type="homepage">https://github.com/zrebar/Fianco</url>
+  <url type="bugtracker">https://github.com/zrebar/Fianco/issues</url>
+  <url type="vcs-browser">https://github.com/zrebar/Fianco</url>
+  <content_rating type="oars-1.1" />
+</component>

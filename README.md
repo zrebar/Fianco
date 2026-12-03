@@ -185,6 +185,20 @@ python -m pip install -r requirements-build.txt
 FIANCO_VERSION=0.1.0 python scripts/build_release.py
 ```
 
+#### Flatpak & Snap (Linux)
+
+Manifests for Flatpak ([`packaging/flatpak/io.github.zrebar.Fianco.yml`](packaging/flatpak/io.github.zrebar.Fianco.yml)) and Snap ([`snap/snapcraft.yaml`](snap/snapcraft.yaml)) are also included:
+
+```bash
+# Flatpak (build & install locally)
+flatpak-builder --user --install --force-clean flatpak-build packaging/flatpak/io.github.zrebar.Fianco.yml
+flatpak run io.github.zrebar.Fianco
+
+# Snap (pack & install locally)
+snapcraft pack
+sudo snap install --dangerous ./fianco_*.snap
+```
+
 ---
 
 ## Configuration

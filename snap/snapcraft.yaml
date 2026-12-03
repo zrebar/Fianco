@@ -1,0 +1,62 @@
+name: fianco
+adopt-info: fianco
+base: core24
+summary: Abstract strategy against a classical symbolic AI
+description: |
+  Play the 9×9 abstract strategy game Fianco locally or against an
+  interpretable classical AI. Includes human versus human, human versus AI,
+  and AI versus AI modes with live search telemetry and undo/redo support.
+grade: stable
+confinement: strict
+icon: assets/fianco-icon.png
+
+apps:
+  fianco:
+    command: bin/fianco
+    desktop: usr/share/applications/io.github.zrebar.Fianco.desktop
+    environment:
+      PYGAME_HIDE_SUPPORT_PROMPT: "1"
+    plugs:
+      - audio-playback
+      - desktop
+      - desktop-legacy
+      - opengl
+      - wayland
+      - x11
+
+parts:
+  fianco:
+    plugin: python
+    source: .
+    python-requirements:
+      - requirements.txt
+    stage-packages:
+      - fonts-dejavu-core
+      - libasound2t64
+      - libegl1
+      - libgl1
+      - libpulse0
+      - libwayland-client0
+      - libx11-6
+      - libxcursor1
+      - libxext6
+      - libxi6
+      - libxinerama1
+      - libxkbcommon0
+      - libxrandr2
+      - libxrender1
+      - libxxf86vm1
+    override-pull: |
+      craftctl default
+      version="$(git -C "${CRAFT_PROJECT_DIR}" describe --tags --always 2>/dev/null || echo 0.0.0-dev)"
+      craftctl set version="${version#v}"
+    override-build: |
+      craftctl default
+      install -Dm755 packaging/snap/fianco "${CRAFT_PART_INSTALL}/bin/fianco"
+      install -d "${CRAFT_PART_INSTALL}/lib/fianco/assets"
+      install -Dm644 main.py fianco_gui.py fianco_game.py settings.py transposition_table.py "${CRAFT_PART_INSTALL}/lib/fianco/"
+      install -Dm644 assets/fianco-icon.png "${CRAFT_PART_INSTALL}/lib/fianco/assets/fianco-icon.png"
+      install -Dm644 packaging/linux/io.github.zrebar.Fianco.desktop "${CRAFT_PART_INSTALL}/usr/share/applications/io.github.zrebar.Fianco.desktop"
+      install -Dm644 packaging/linux/io.github.zrebar.Fianco.metainfo.xml "${CRAFT_PART_INSTALL}/usr/share/metainfo/io.github.zrebar.Fianco.metainfo.xml"
+      install -Dm644 assets/fianco-icon.png "${CRAFT_PART_INSTALL}/usr/share/icons/hicolor/512x512/apps/io.github.zrebar.Fianco.png"
+      install -Dm644 assets/fianco-icon.svg "${CRAFT_PART_INSTALL}/usr/share/icons/hicolor/scalable/apps/io.github.zrebar.Fianco.svg"

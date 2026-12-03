@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Fianco
+GenericName=Board Game
+Comment=Play Fianco against a classical symbolic AI
+Exec=fianco
+Icon=io.github.zrebar.Fianco
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=board;strategy;abstract;AI;
+StartupWMClass=io.github.zrebar.Fianco

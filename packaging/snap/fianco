@@ -1,0 +1,8 @@
+#!/bin/sh
+export PYTHONPATH="$SNAP/lib/python3.12/site-packages:$SNAP/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+export PYGAME_HIDE_SUPPORT_PROMPT=1
+PYTHON_BIN="$SNAP/bin/python3"
+if [ ! -x "$PYTHON_BIN" ]; then
+    PYTHON_BIN="python3"
+fi
+exec "$PYTHON_BIN" "$SNAP/lib/fianco/main.py" "$@"

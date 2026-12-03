@@ -20,6 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST_DIR = ROOT / "dist"
 RELEASE_DIR = ROOT / "release"
 APP_NAME = "Fianco"
+APP_ID = "io.github.zrebar.Fianco"
+ICON_PNG = ROOT / "assets" / "fianco-icon.png"
+ICON_SVG = ROOT / "assets" / "fianco-icon.svg"
+DESKTOP_FILE = ROOT / "packaging" / "linux" / f"{APP_ID}.desktop"
+METAINFO_FILE = ROOT / "packaging" / "linux" / f"{APP_ID}.metainfo.xml"
 
 
 def run(*args: str | Path, cwd: Path = ROOT) -> None:
@@ -75,7 +80,11 @@ def build_with_pyinstaller() -> None:
         "--onedir",
         "--name",
         APP_NAME,
+        "--add-data",
+        f"{ICON_PNG}{os.pathsep}assets",
     ]
+    if sys.platform in {"win32", "darwin"}:
+        args.extend(["--icon", ICON_PNG])
     if sys.platform == "darwin":
         args.extend(["--osx-bundle-identifier", "io.github.zrebar.fianco"])
     args.append("main.py")
@@ -130,27 +139,23 @@ def make_deb(version: str, arch: str) -> Path:
         app_dir = package_root / "opt" / "fianco"
         bin_dir = package_root / "usr" / "bin"
         desktop_dir = package_root / "usr" / "share" / "applications"
+        metainfo_dir = package_root / "usr" / "share" / "metainfo"
+        icon_png_dir = package_root / "usr" / "share" / "icons" / "hicolor" / "512x512" / "apps"
+        icon_svg_dir = package_root / "usr" / "share" / "icons" / "hicolor" / "scalable" / "apps"
         control_dir = package_root / "DEBIAN"
         shutil.copytree(DIST_DIR / APP_NAME, app_dir, symlinks=True)
-        bin_dir.mkdir(parents=True)
-        desktop_dir.mkdir(parents=True)
-        control_dir.mkdir(parents=True)
+        for directory in (bin_dir, desktop_dir, metainfo_dir, icon_png_dir, icon_svg_dir, control_dir):
+            directory.mkdir(parents=True)
 
         launcher = bin_dir / "fianco"
         launcher.write_text('#!/bin/sh\nexec /opt/fianco/Fianco "$@"\n', encoding="utf-8")
         launcher.chmod(0o755)
 
-        (desktop_dir / "fianco.desktop").write_text(
-            "[Desktop Entry]\n"
-            "Type=Application\n"
-            "Name=Fianco\n"
-            "Comment=Play Fianco against a classical symbolic AI\n"
-            "Exec=fianco\n"
-            "Icon=applications-games\n"
-            "Terminal=false\n"
-            "Categories=Game;BoardGame;\n",
-            encoding="utf-8",
-        )
+        shutil.copy2(DESKTOP_FILE, desktop_dir / DESKTOP_FILE.name)
+        shutil.copy2(METAINFO_FILE, metainfo_dir / METAINFO_FILE.name)
+        shutil.copy2(ICON_PNG, icon_png_dir / f"{APP_ID}.png")
+        shutil.copy2(ICON_SVG, icon_svg_dir / f"{APP_ID}.svg")
+
         installed_kib = sum(
             path.stat().st_size for path in app_dir.rglob("*") if path.is_file()
         ) // 1024
