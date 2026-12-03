@@ -21,5 +21,11 @@ env/
 .DS_Store
 Thumbs.db
 
+# PyInstaller and local release output
+build/
+dist/
+release/
+*.spec
+
 # Local agent tooling
 skills/

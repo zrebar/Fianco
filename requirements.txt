@@ -1,1 +1,3 @@
-pygame>=2.6.0
+pygame>=2.6.0; sys_platform != "win32" or platform_machine != "ARM64"
+# pygame-ce is import-compatible with pygame and provides native Windows ARM64 wheels.
+pygame-ce==2.5.8; sys_platform == "win32" and platform_machine == "ARM64"

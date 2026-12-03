@@ -149,6 +149,44 @@ python -m unittest discover -s tests -v
 
 ---
 
+## Desktop Releases
+
+GitHub Actions builds native, self-contained desktop packages, so players do not need to
+install Python or Pygame:
+
+| Platform | Architectures | Packages |
+| :--- | :--- | :--- |
+| Linux | x64, ARM64 | Portable `.tar.gz`, installable `.deb` |
+| Windows | x64, ARM64, x86 | Portable `.zip` |
+| macOS | Apple Silicon, Intel | Application `.zip`, disk image `.dmg` |
+
+Every push and pull request runs the test suite on Linux, Windows, and macOS via
+[`ci.yml`](.github/workflows/ci.yml). The
+[`release.yml`](.github/workflows/release.yml) workflow can also be run manually from
+the **Actions** tab to produce downloadable build artifacts without publishing a release.
+
+To publish a GitHub Release, push a version tag:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow builds all seven targets, smoke-tests each frozen executable, publishes the
+packages together, and adds a `SHA256SUMS.txt` integrity file. The macOS application is
+ad-hoc signed but not Apple-notarized, and the Windows executable is not Authenticode
+signed, so those operating systems may show the usual warning for an independent,
+unsigned download. Signing can be added later without changing the game code.
+
+To make a package for the current machine locally:
+
+```bash
+python -m pip install -r requirements-build.txt
+FIANCO_VERSION=0.1.0 python scripts/build_release.py
+```
+
+---
+
 ## Configuration
 
 Tune default search depth, time budget options, transposition table capacity, and UI colors in [`settings.py`](settings.py):

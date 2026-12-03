@@ -1,0 +1,101 @@
+name: Build desktop releases
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version used in artifact filenames (for example 1.2.0-test)
+        required: false
+        default: 0.0.0-dev
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Package ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-22.04
+            python_arch: x64
+          - target: linux-arm64
+            runner: ubuntu-22.04-arm
+            python_arch: arm64
+          - target: windows-x64
+            runner: windows-2022
+            python_arch: x64
+          - target: windows-x86
+            runner: windows-2022
+            python_arch: x86
+          - target: windows-arm64
+            runner: windows-11-arm
+            python_arch: arm64
+          - target: macos-arm64
+            runner: macos-15
+            python_arch: arm64
+          - target: macos-x64
+            runner: macos-15-intel
+            python_arch: x64
+
+    runs-on: ${{ matrix.runner }}
+    env:
+      FIANCO_VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.python_arch }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-build.txt
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
+
+      - name: Build and smoke-test packages
+        run: python scripts/build_release.py
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.target }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download all platform packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: packages-*
+          path: packages
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: packages
+        run: sha256sum * > SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: packages/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
