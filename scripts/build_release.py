@@ -238,6 +238,137 @@ def _write_ar_member(deb, name: str, source: bytes | Path) -> None:
         deb.write(b"\n")
 
 
+def appimage_architecture(arch: str) -> str:
+    return {
+        "x64": "x86_64",
+        "arm64": "aarch64",
+        "x86": "i686",
+    }.get(arch, arch)
+
+
+def find_appimagetool() -> Path | None:
+    configured = os.environ.get("FIANCO_APPIMAGETOOL", "").strip()
+    if configured:
+        path = Path(configured)
+        if not path.is_file():
+            raise FileNotFoundError(f"FIANCO_APPIMAGETOOL does not exist: {path}")
+        return path
+    found = shutil.which("appimagetool")
+    return Path(found) if found else None
+
+
+def stage_appdir(appdir: Path, source_bundle: Path | None = None) -> Path:
+    """Populate a FreeDesktop/AppImageHub-compliant AppDir from the frozen bundle."""
+    bundle = source_bundle or (DIST_DIR / APP_NAME)
+    app_lib_dir = appdir / "usr" / "lib" / "fianco"
+    bin_dir = appdir / "usr" / "bin"
+    desktop_dir = appdir / "usr" / "share" / "applications"
+    metainfo_dir = appdir / "usr" / "share" / "metainfo"
+    icon_png_dir = appdir / "usr" / "share" / "icons" / "hicolor" / "512x512" / "apps"
+    icon_svg_dir = appdir / "usr" / "share" / "icons" / "hicolor" / "scalable" / "apps"
+
+    shutil.copytree(bundle, app_lib_dir, symlinks=True)
+    for directory in (bin_dir, desktop_dir, metainfo_dir, icon_png_dir, icon_svg_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    launcher = bin_dir / "fianco"
+    launcher.write_text(
+        '#!/bin/sh\n'
+        'set -eu\n'
+        'HERE="$(dirname "$(readlink -f "$0")")"\n'
+        'exec "${HERE}/../lib/fianco/Fianco" "$@"\n',
+        encoding="utf-8",
+    )
+    launcher.chmod(0o755)
+
+    apprun = appdir / "AppRun"
+    apprun.write_text(
+        '#!/bin/sh\n'
+        'set -eu\n'
+        'HERE="$(dirname "$(readlink -f "$0")")"\n'
+        'export PATH="${HERE}/usr/bin:${PATH}"\n'
+        'export XDG_DATA_DIRS="${HERE}/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"\n'
+        'exec "${HERE}/usr/lib/fianco/Fianco" "$@"\n',
+        encoding="utf-8",
+    )
+    apprun.chmod(0o755)
+
+    # Root metadata files required by AppImage / AppImageHub.
+    shutil.copy2(DESKTOP_FILE, appdir / DESKTOP_FILE.name)
+    shutil.copy2(DESKTOP_FILE, desktop_dir / DESKTOP_FILE.name)
+    shutil.copy2(METAINFO_FILE, metainfo_dir / METAINFO_FILE.name)
+
+    root_icon_name = f"{APP_ID}.png"
+    shutil.copy2(ICON_PNG, appdir / root_icon_name)
+    shutil.copy2(ICON_PNG, icon_png_dir / root_icon_name)
+    shutil.copy2(ICON_SVG, icon_svg_dir / f"{APP_ID}.svg")
+
+    dir_icon = appdir / ".DirIcon"
+    if dir_icon.exists() or dir_icon.is_symlink():
+        dir_icon.unlink()
+    dir_icon.symlink_to(root_icon_name)
+
+    return appdir
+
+
+def validate_appdir(appdir: Path) -> None:
+    """Run FreeDesktop and AppStream validators when installed."""
+    if shutil.which("desktop-file-validate"):
+        run("desktop-file-validate", appdir / DESKTOP_FILE.name)
+        run("desktop-file-validate", appdir / "usr" / "share" / "applications" / DESKTOP_FILE.name)
+    if shutil.which("appstreamcli"):
+        run(
+            "appstreamcli",
+            "validate",
+            "--no-net",
+            appdir / "usr" / "share" / "metainfo" / METAINFO_FILE.name,
+        )
+
+
+def make_appimage(version: str, arch: str) -> list[Path]:
+    tool = find_appimagetool()
+    if tool is None:
+        if os.environ.get("FIANCO_REQUIRE_APPIMAGE", "").strip() in {"1", "true", "yes"}:
+            raise FileNotFoundError(
+                "appimagetool was not found. Install it or set FIANCO_APPIMAGETOOL."
+            )
+        print("Skipping AppImage build: appimagetool not found on PATH.", flush=True)
+        return []
+
+    appimage_arch = appimage_architecture(arch)
+    output = RELEASE_DIR / f"{APP_NAME}-{version}-{appimage_arch}.AppImage"
+    update_info = os.environ.get("FIANCO_APPIMAGE_UPDATE_INFO", "").strip()
+    if not update_info and shutil.which("zsyncmake"):
+        update_info = (
+            f"gh-releases-zsync|zrebar|Fianco|latest|"
+            f"{APP_NAME}-*-{appimage_arch}.AppImage.zsync"
+        )
+
+    with tempfile.TemporaryDirectory(prefix="fianco-appimage-") as temp_dir:
+        appdir = stage_appdir(Path(temp_dir) / f"{APP_NAME}.AppDir")
+        validate_appdir(appdir)
+
+        env = os.environ.copy()
+        env["ARCH"] = appimage_arch
+        env["APPIMAGE_EXTRACT_AND_RUN"] = "1"
+        env["VERSION"] = version
+
+        command: list[str] = [str(tool)]
+        if update_info:
+            command.extend(["-u", update_info])
+        command.extend([str(appdir), str(output)])
+
+        print("+", " ".join(command), flush=True)
+        subprocess.run(command, cwd=RELEASE_DIR, env=env, check=True)
+
+    output.chmod(0o755)
+    artifacts = [output]
+    zsync_path = Path(f"{output}.zsync")
+    if zsync_path.is_file():
+        artifacts.append(zsync_path)
+    return artifacts
+
+
 def make_dmg(version: str, arch: str) -> Path:
     app = DIST_DIR / f"{APP_NAME}.app"
     output = RELEASE_DIR / f"{APP_NAME}-{version}-macos-{arch}.dmg"
@@ -287,6 +418,7 @@ def main() -> None:
     artifacts = [make_portable_archive(version, os_name, arch)]
     if os_name == "linux":
         artifacts.append(make_deb(version, arch))
+        artifacts.extend(make_appimage(version, arch))
     elif os_name == "macos":
         artifacts.append(make_dmg(version, arch))
 

@@ -156,7 +156,7 @@ install Python or Pygame:
 
 | Platform | Architectures | Packages |
 | :--- | :--- | :--- |
-| Linux | x64, ARM64 | Portable `.tar.gz`, installable `.deb` |
+| Linux | x64, ARM64 | Portable `.tar.gz`, installable `.deb`, universal `.AppImage` (with `.zsync`) |
 | Windows | x64, ARM64, x86 | Portable `.zip` |
 | macOS | Apple Silicon, Intel | Application `.zip`, disk image `.dmg` |
 
@@ -185,7 +185,18 @@ python -m pip install -r requirements-build.txt
 FIANCO_VERSION=0.1.0 python scripts/build_release.py
 ```
 
-#### Flatpak & Snap (Linux)
+#### AppImage, Flatpak & Snap (Linux)
+
+On Linux, `scripts/build_release.py` also builds a Type 2 `.AppImage` (with embedded `gh-releases-zsync` update info when `zsyncmake` is installed) whenever `appimagetool` is on `PATH` or pointed to by `FIANCO_APPIMAGETOOL`:
+
+```bash
+# Run a downloaded AppImage directly
+chmod +x Fianco-*-x86_64.AppImage
+./Fianco-*-x86_64.AppImage
+
+# Build an AppImage locally (requires appimagetool)
+FIANCO_VERSION=1.0.0 FIANCO_APPIMAGETOOL=/path/to/appimagetool python scripts/build_release.py
+```
 
 Manifests for Flatpak ([`packaging/flatpak/io.github.zrebar.Fianco.yml`](packaging/flatpak/io.github.zrebar.Fianco.yml)) and Snap ([`snap/snapcraft.yaml`](snap/snapcraft.yaml)) are also included:
 
